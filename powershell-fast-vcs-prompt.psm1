@@ -310,9 +310,12 @@ function prompt {
 	else
 	{
 		& $oldPrompt
-		Write-Host -NoNewLine -ForegroundColor DarkGray " (git:"
-		$gitStatus.Output()
-		Write-Host -NoNewLine -ForegroundColor DarkGray ")"
+		if ($gitStatus)
+		{
+			Write-Host -NoNewLine -ForegroundColor DarkGray " (git:"
+			$gitStatus.Output()
+			Write-Host -NoNewLine -ForegroundColor DarkGray ")"
+		}
 	}
 
 	$LASTEXITCODE = $realLASTEXITCODE
