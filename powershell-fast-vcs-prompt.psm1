@@ -36,21 +36,24 @@ class SubmoduleStatus
 			Write-Host -NoNewLine -ForegroundColor DarkGray ", "
 			Write-Host -NoNewLine -ForegroundColor Magenta "changed commit"
 		}
-		if ($this.TrackedChanges)
-		{
-			Write-Host -NoNewLine -ForegroundColor DarkGray ", "
-			Write-Host -NoNewLine -ForegroundColor Green "changes"
-		}
-		if ($this.UntrackedChanges)
-		{
-			Write-Host -NoNewLine -ForegroundColor DarkGray ", "
-			Write-Host -NoNewLine -ForegroundColor DarkGreen "extra files"
-		}
 
 		if ($this.Details)
 		{
 			Write-Host -NoNewLine -ForegroundColor DarkGray ", "
 			$this.Details.Output()
+		}
+		else
+		{
+			if ($this.TrackedChanges)
+			{
+				Write-Host -NoNewLine -ForegroundColor DarkGray ", "
+				Write-Host -NoNewLine -ForegroundColor Green "changes"
+			}
+			if ($this.UntrackedChanges)
+			{
+				Write-Host -NoNewLine -ForegroundColor DarkGray ", "
+				Write-Host -NoNewLine -ForegroundColor DarkGreen "extra files"
+			}
 		}
 	}
 }
