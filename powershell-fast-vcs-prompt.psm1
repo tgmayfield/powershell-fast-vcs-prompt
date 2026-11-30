@@ -23,6 +23,7 @@ class SubmoduleStatus
 	[bool]$Commit
 	[bool]$TrackedChanges
 	[bool]$UntrackedChanges
+	[string]$ErrorMessage
 	[Statuses]$Details
 
 	[void] Output()
@@ -35,6 +36,10 @@ class SubmoduleStatus
 		{
 			Write-Host -NoNewLine -ForegroundColor DarkGray ", "
 			Write-Host -NoNewLine -ForegroundColor Magenta "changed commit"
+		}
+		if ($this.ErrorMessage)
+		{
+			Write-Host -NoNewLine -ForegroundColor Red " ($($this.ErrorMessage))"
 		}
 
 		if ($this.Details)
@@ -237,16 +242,23 @@ function prompt {
 		{
 			foreach ($submodule in $counts.Submodules)
 			{
-				pushd $submodule.Location
-				try
+				if (-Not (Test-Path ($submodule.Location)))
 				{
-					$submodule.Details = [Statuses]::new()
-					$submodule.Details.LoadStatus()
-					$submodule.Details.LoadTags()
+					$submodule.ErrorMessage = "does not exist"
 				}
-				finally
+				pushd $submodule.Location
+				if ($?)
 				{
-					popd
+					try
+					{
+						$submodule.Details = [Statuses]::new()
+						$submodule.Details.LoadStatus()
+						$submodule.Details.LoadTags()
+					}
+					finally
+					{
+						popd
+					}
 				}
 			}
 		}
