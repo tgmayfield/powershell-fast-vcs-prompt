@@ -23,6 +23,7 @@ class SubmoduleStatus
 	[bool]$Commit
 	[bool]$TrackedChanges
 	[bool]$UntrackedChanges
+	[bool]$Deleted
 	[string]$ErrorMessage
 	[Statuses]$Details
 
@@ -36,6 +37,11 @@ class SubmoduleStatus
 		{
 			Write-Host -NoNewLine -ForegroundColor DarkGray ", "
 			Write-Host -NoNewLine -ForegroundColor Magenta "changed commit"
+		}
+		if ($this.Deleted)
+		{
+			Write-Host -NoNewLine -ForegroundColor DarkGray ", "
+			Write-Host -NoNewLine -ForegroundColor Red "deleted"
 		}
 		if ($this.ErrorMessage)
 		{
@@ -135,6 +141,7 @@ class Statuses
 			$sub.Commit = $line[6] -Eq "C"
 			$sub.TrackedChanges = $line[7] -Eq "M"
 			$sub.UntrackedChanges = $line[8] -Eq "U"
+			$sub.Deleted = $line[2] -Eq "D" -Or $line[3] -Eq "d"
 			$this.Submodules += $sub
 			return
 		}
@@ -242,9 +249,14 @@ function prompt {
 		{
 			foreach ($submodule in $counts.Submodules)
 			{
+				if ($submodule.Deleted)
+				{
+					continue
+				}
 				if (-Not (Test-Path ($submodule.Location)))
 				{
 					$submodule.ErrorMessage = "does not exist"
+					continue
 				}
 				pushd $submodule.Location
 				if ($?)
@@ -259,6 +271,10 @@ function prompt {
 					{
 						popd
 					}
+				}
+				else
+				{
+					$submodule.ErrorMessage = $Error[0].Exception.Message
 				}
 			}
 		}
